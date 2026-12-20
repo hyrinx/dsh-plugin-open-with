@@ -41,7 +41,7 @@
   - **传递会话目录**：每项可选是否把会话工作区目录作为参数传给启动器（默认传递）。
   - **一键恢复默认**：把启动项列表还原为内置四项（两步确认；只动列表，不重置按钮位置与顺序）。
   - **接管内置按钮**：通过本插件自己的 bundle 补丁，声明式关闭 DSH 内置的 `open-in-app`（Host 与 Client 两半同进同退），会话头部不会出现两个打开按钮。补丁层随插件加载、也随插件消失 —— **卸载后内置按钮自动恢复**，本插件从不改动 profile 的 `cordis.patch.yml`。
-  - **图标自动更新**：图标从本地可执行文件按需提取；编辑路径后，带修订号的 URL 主动破除浏览器缓存，图标随之更换。
+  - **图标持久缓存与自动失效**：图标仅在首次遇到某个可执行文件版本时用 PowerShell 提取，PNG 随后保存在 `profile/<mode>/open-with/icons/`。同一进程内直接复用内存结果，DSH 重启后直接读取磁盘缓存，不再启动 PowerShell；路径、大小、修改时间或文件身份变化时自动换用新缓存，同一路径替换为可执行文件新版本时会清掉该路径的旧缓存。缓存不可用或损坏时会自动重新提取，不影响图标显示。
   - **持久化存储**：设置自动保存到 `profile/<mode>/open-with/settings.json`，重启后保持。
 - 🌍 **中英双语 UI**：跟随 DSH 客户端全局 locale 自动切换。
 
@@ -95,7 +95,7 @@ dsh --profile web plugin add "link:$($PWD.Path)"
 - **必须通过本机浏览器回环访问**（`localhost` / `127.0.0.1`）。
 - **VS Code 需要先把 `code` 命令加入 PATH**：首次运行时 host 用 PATH 解析预设项为绝对路径并写入配置；若命令不在 PATH，该项会保留裸名，需在设置页改填完整 `.exe` 路径。
 - **终端使用系统自带 cmd.exe / powershell.exe**：自定义启动器支持任意 `.exe` 绝对路径。
-- **图标从本地可执行文件按需提取**：由 host 端用 PowerShell 的 `ExtractAssociatedIcon` 取图标并缓存；取不到时图标位置留空，不显示占位图。
+- **图标从本地可执行文件按需提取**：由 host 端用 PowerShell 的 `ExtractAssociatedIcon` 取图标；每个可执行文件版本只提取一次，之后命中 `open-with/icons/` 的持久缓存。取不到时图标位置留空，不显示占位图。
 
 ---
 
@@ -120,7 +120,7 @@ dsh-plugin-open-with/
 │   ├── storage.ts        settings.json 原子读写 + profile 路径解析
 │   ├── logger.ts         host.log 落盘
 │   ├── launch.ts         各启动器的 spawn 配方与可执行文件解析
-│   ├── icons.ts          从可执行文件提取图标
+│   ├── icons.ts          提取图标 + 进程内/磁盘两层缓存与版本失效
 │   └── client/           浏览器半
 │       ├── index.ts      入口：挂载按钮、注入设置页、注册词典
 │       ├── OpenWithButton.tsx    胶囊拆分按钮

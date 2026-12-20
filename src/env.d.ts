@@ -25,10 +25,6 @@ declare module '@deepseek-ai/dsh-host-webserver' {
   // 仅声明模块存在，具体类型由运行时决定
 }
 
-declare module '@deepseek-ai/dsh-client-runtime/client' {
-  export type ClientContext = $TS_FIXME
-}
-
 declare module '@deepseek-ai/dsh-client-locale/client' {
   // 仅用于模块扩充
 }

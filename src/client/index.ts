@@ -9,7 +9,7 @@
  * 所有数据都走 host 的 webServer 路由（`./controller.ts`），浏览器侧不缓存，
  * 因此菜单与设置页展示的永远是 host 实际持有的文档。
  */
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {

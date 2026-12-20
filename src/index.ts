@@ -17,7 +17,7 @@
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { isAbsolute } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { stat } from 'node:fs/promises'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
@@ -29,7 +29,7 @@ import {
 } from './shared.ts'
 import { logFileOf, openWithDirOf, readSettings, settingsFileOf, writeSettings } from './storage.ts'
 import { createLogger } from './logger.ts'
-import { extractIconPng } from './icons.ts'
+import { extractIconPng, ICON_CACHE_DIRECTORY, IconCache } from './icons.ts'
 import { launchItem, resolveExecutable } from './launch.ts'
 
 /** Cordis function-plugin name. */
@@ -201,16 +201,13 @@ export function apply(ctx: Context): void {
     return seeded
   }
 
-  /** Per-executable icon cache (null = resolved as unavailable). */
-  const icons = new Map<string, Promise<Buffer | null>>()
-  const iconOf = (executable: string): Promise<Buffer | null> => {
-    let cached = icons.get(executable)
-    if (cached === undefined) {
-      cached = extractIconPng(ctx, executable, logger)
-      icons.set(executable, cached)
-    }
-    return cached
-  }
+  /** Per-process memo plus a profile-scoped on-disk cache across Host restarts. */
+  const icons = new IconCache({
+    cacheDir: join(directory, ICON_CACHE_DIRECTORY),
+    extract: (executable) => extractIconPng(ctx, executable, logger),
+    logger,
+  })
+  const iconOf = (executable: string): Promise<Buffer | null> => icons.get(executable)
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',

@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-open-with",
   "description": "Capsule split-button in the dsh web conversation header: open the workspace in VS Code, terminal, or file explorer — extensible to more launchers.",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -21,7 +21,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.1"
+      "dsh": ">=0.3.0-rc.3 <0.4.0-0"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -41,6 +41,7 @@
     "clean": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
     "build": "npm run clean && tsdown && tsc -p tsconfig.json",
     "prepack": "npm run build",
+    "test": "node --test test/icons-cache.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "files": [
@@ -49,6 +50,7 @@
     "lib/types/**/*.d.ts",
     "locale/*.json",
     "cordis.patch.yml",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],
@@ -68,6 +70,7 @@
     "provenance": false
   },
   "engines": {
+    "dsh": ">=0.3.0-rc.3 <0.4.0-0",
     "node": "^22.11 || >=24"
   },
   "os": [
@@ -75,14 +78,13 @@
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1-rc.1",
-    "@deepseek-ai/dsh-subprocess": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-host-webserver": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-locale": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-runtime": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-conversation": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.2.0-rc.1",
-    "react": "^18.2.0"
+    "@deepseek-ai/dsh-subprocess": ">=0.3.0-rc.3 <0.4.0-0",
+    "@deepseek-ai/dsh-host-webserver": ">=0.3.0-rc.3 <0.4.0-0",
+    "@deepseek-ai/dsh-client-locale": ">=0.3.0-rc.3 <0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-conversation": ">=0.3.0-rc.3 <0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.3.0-rc.3 <0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.3.0-rc.3 <0.4.0-0",
+    "react": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
@@ -95,9 +97,6 @@
       "optional": true
     },
     "@deepseek-ai/dsh-client-locale": {
-      "optional": true
-    },
-    "@deepseek-ai/dsh-client-runtime": {
       "optional": true
     },
     "@deepseek-ai/dsh-client-ui-conversation": {
@@ -119,7 +118,7 @@
     "@types/react-dom": "^18.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "tsdown": "^0.6.0",
+    "tsdown": "^0.23.11",
     "typescript": "^5.7.0"
   },
   "author": "hyrinx <xhy_23@qq.com>",
